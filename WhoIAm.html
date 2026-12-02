@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>About Hedy</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background: url('img/ripple2.gif') no-repeat center center fixed;
+            background-size: cover;
+            font-family: "Arial Black", sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            position: relative;
+        }
+
+        /* --- 动画库 --- */
+        /* 1. 卡片深度浮动动画 --- */
+        @keyframes deepFloat { 
+            0%, 100% { transform: translateY(0) rotate(0deg); box-shadow: 20px 20px 0px #ff0055, -20px -20px 0px #00fbff; } 
+            25% { transform: translateY(-25px) translateX(10px) rotate(1deg); box-shadow: 30px 10px 0px #ff0055, -10px -30px 0px #00fbff; }
+            75% { transform: translateY(15px) translateX(-8px) rotate(-1deg); box-shadow: 10px 30px 0px #ff0055, -30px -10px 0px #00fbff; }
+        }
+
+        /* 2. 背景装饰气泡浮动动画 --- */
+        @keyframes bgBubbleFloat {
+            0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+            50% { transform: translate(200px, -300px) scale(1.5); opacity: 0.5; }
+            100% { transform: translate(-100px, -600px) scale(0.8); opacity: 0; }
+        }
+
+        /* 背景装饰气泡 --- */
+        .bg-bubble {
+            position: absolute; border-radius: 50%; border: 4px solid #000;
+            pointer-events: none; z-index: 1; opacity: 0.4;
+            animation: bgBubbleFloat linear infinite;
+        }
+        .b1 { width: 150px; height: 150px; background: #ffee00; bottom: -100px; left: 10%; animation-duration: 20s; }
+        .b2 { width: 100px; height: 100px; background: #ff0055; bottom: -50px; left: 60%; animation-duration: 15s; animation-delay: -5s; }
+        .b3 { width: 200px; height: 200px; background: #00fbff; bottom: -150px; left: 80%; animation-duration: 25s; animation-delay: -10s; }
+
+        .intro-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 80px; border-radius: 0;
+            border: 6px solid #000;
+            max-width: 600px; text-align: center;
+            z-index: 10;
+            /* 应用深度浮动动画 */
+            animation: deepFloat 9s ease-in-out infinite;
+        }
+        .intro-card:hover { animation-play-state: paused; }
+
+        h1 {
+            font-size: 60px; margin-bottom: 30px;
+            background: linear-gradient(to right, #ff0055, #ffee00);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(4px 4px 0px #000);
+        }
+
+        p { font-size: 20px; color: #000; line-height: 2; font-weight: 800; margin: 15px 0; }
+
+        .back-btn {
+            display: inline-block; margin-top: 50px;
+            padding: 20px 50px; background: #ffee00;
+            color: #000; text-decoration: none;
+            border: 4px solid #000; font-weight: 900;
+            font-size: 20px; box-shadow: 10px 10px 0px #000;
+            transition: 0.2s;
+            position: relative; z-index: 15;
+        }
+
+        .back-btn:hover { background: #ff0055; color: #fff; transform: translate(-5px, -5px); box-shadow: 15px 15px 0px #000; }
+    </style>
+<link rel="stylesheet" href="css/about-collage.css"><script src="js/collage.js" defer></script><link rel="stylesheet" href="css/pool-motion.css"><script src="js/pool-motion.js" defer></script></head>
+<body>
+    <audio id="bgm" src="audio/The World at Bay Beyond the Pillow.mp3" loop></audio>
+    <audio id="water-sound" src="audio/water.mp3" preload="auto"></audio>
+    <audio id="bubble-sound" src="audio/bubble.mp3" preload="auto"></audio>
+
+    <div class="bg-bubble b1"></div>
+    <div class="bg-bubble b2"></div>
+    <div class="bg-bubble b3"></div>
+
+    <a href="index.html" class="pool-link audio-bubble">← BACK TO POOL</a><main class="about-layout"><div class="collage left"><button type="button" class="gallery-item" data-image="assets/who-17.webp" data-caption="This is me now"><img src="assets/who-17.webp" alt="This is me now" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-05.webp" data-caption="Out wandering with my camera"><img src="assets/who-05.webp" alt="Out wandering with my camera" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-06.webp" data-caption="Another walk with my camera"><img src="assets/who-06.webp" alt="Another walk with my camera" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-07.webp" data-caption="A small animal I spotted on a walk"><img src="assets/who-07.webp" alt="A small animal I spotted on a walk" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-08.webp" data-caption="Another little animal I photographed"><img src="assets/who-08.webp" alt="Another little animal I photographed" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-04.webp" data-caption="Still me, in a different character"><img src="assets/who-04.webp" alt="Still me, in a different character" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-15.webp" data-caption="The three birds I used to live with. I miss them."><img src="assets/who-15.webp" alt="The three birds I used to live with. I miss them." loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-12.webp" data-caption="This is Facai, my triangle-shaped bird"><img src="assets/who-12.webp" alt="This is Facai, my triangle-shaped bird" loading="lazy"></button></div><article class="about-card"><header class="about-intro"><h1>Hi, I'm Hedy!</h1><p>This is my own little blue pool.</p><p>I collect little fragments of inspiration from everyday life<br>and piece them together into worlds of my own.</p><p>I’m glad you swam by.</p></header><div class="about-copy"><h2>Me Now</h2><p>I’m Ziqing He. I study industrial design, draw, make books by hand, and work on my own game, <em>Call from Afar</em>, in my spare time. When I make a model, I love getting absorbed in cutting and sanding. After drawing a character, I like imagining it as a printed ticket stub or a piece of acrylic that catches the light.</p></div><div class="about-copy"><h2>Me as a Child</h2><p>When I practised piano as a child, I gave the notes personalities and turned practice into a role-playing game. I still like to start with something small and imagine what kind of world it might lead to.</p></div><div class="about-copy"><h2>Wandering with My Camera</h2><p>I like walking without a set route, looking at street corners, buildings and the small animals I meet. Sometimes I sit somewhere to draw and listen to music. Sometimes a glimpse of a bird makes me walk a little further. There’s a photo here worth looking at slowly. How many night herons can you spot?</p></div><div class="about-copy"><h2>I Love Cosplay</h2><p>I love cosplay, too. The people in those photos are all me, playing different characters. I also draw characters from games and animation I like, and turn some of those drawings into badges, acrylic standees or cards.</p></div><div class="about-copy"><h2>Living with Birds</h2><p>I used to live with three parrots. I miss them, and I put some of our everyday moments into <em>Constrained Flight</em>. Guaiguai likes to stay close, Facai looks like a triangle, and three of my other birds tend to stick together. I still like watching when they choose to come closer and when they want to be left alone.</p></div></article><div class="collage right"><button type="button" class="gallery-item" data-image="assets/who-14.webp" data-caption="Me as a child"><img src="assets/who-14.webp" alt="Me as a child" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-09.webp" data-caption="A little animal I met while wandering"><img src="assets/who-09.webp" alt="A little animal I met while wandering" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-10.webp" data-caption="Looking for signs of birds"><img src="assets/who-10.webp" alt="Looking for signs of birds" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-11.webp" data-caption="Can you count the night herons in this photo?"><img src="assets/who-11.webp" alt="Can you count the night herons in this photo?" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-03.webp" data-caption="This is me in cosplay"><img src="assets/who-03.webp" alt="This is me in cosplay" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-02.webp" data-caption="Also me, in another cosplay"><img src="assets/who-02.webp" alt="Also me, in another cosplay" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-16.webp" data-caption="Meet Guaiguai, one of my birds"><img src="assets/who-16.webp" alt="Meet Guaiguai, one of my birds" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-01.webp" data-caption="Guaiguai likes to stay close"><img src="assets/who-01.webp" alt="Guaiguai likes to stay close" loading="lazy"></button><button type="button" class="gallery-item" data-image="assets/who-13.webp" data-caption="Three of my birds who like to play together"><img src="assets/who-13.webp" alt="Three of my birds who like to play together" loading="lazy"></button></div></main><dialog class="lightbox" aria-label="Image viewer"><button type="button" class="close" aria-label="Close image">×</button><img alt=""><p></p></dialog>
+    <script>
+        if (!new URLSearchParams(location.search).has("pool")) {
+        const bgm = document.getElementById('bgm');
+        const waterAudio = document.getElementById('water-sound');
+        const bubbleAudio = document.getElementById('bubble-sound');
+        const GLOBAL_VOL = 0.2;
+        const savedTime = sessionStorage.getItem('bgmCurrentTime');
+        if (savedTime) bgm.currentTime = parseFloat(savedTime);
+        setInterval(() => { if (!bgm.paused) sessionStorage.setItem('bgmCurrentTime', bgm.currentTime); }, 500);
+        function masterUnlock() {
+            bgm.volume = GLOBAL_VOL; bgm.play().catch(()=>{});
+            [waterAudio, bubbleAudio].forEach(a => { a.play().then(() => { a.pause(); a.currentTime = 0; }); });
+            document.removeEventListener('mousedown', masterUnlock);
+        }
+        document.addEventListener('mousedown', masterUnlock);
+        window.addEventListener('load', () => { bgm.volume = GLOBAL_VOL; bgm.play().catch(() => {}); });
+        let lastMove = 0;
+        document.addEventListener('mousemove', () => {
+            const now = Date.now();
+            if (now - lastMove > 350) {
+                const clone = waterAudio.cloneNode(); clone.volume = 0.05;
+                clone.play().catch(()=>{}); lastMove = now;
+            }
+        });
+        document.querySelectorAll('.audio-bubble').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                bubbleAudio.currentTime = 0; bubbleAudio.volume = 0.3; bubbleAudio.play().catch(()=>{});
+            });
+        });
+    }
+</script>
+</body>
+</html>

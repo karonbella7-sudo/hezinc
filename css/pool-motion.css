@@ -1,0 +1,34 @@
+img,svg,.gallery-item,.project-hit{user-select:none;-webkit-user-drag:none}
+.project-hit:hover,.project-hit:active,.gallery-item:hover,.gallery-item:active{box-shadow:none;outline:none}
+.project-hit:focus:not(:focus-visible),.gallery-item:focus:not(:focus-visible){outline:none;box-shadow:none}
+.project-hit:focus-visible,.gallery-item:focus-visible{outline:3px solid #f9ea66;outline-offset:3px}
+.pool-link{position:fixed;z-index:35;left:16px;top:15px;display:inline-block;background:#f6fffb;color:#132e33;padding:1.3rem 1.7rem;border-radius:999px;font:800 1.52rem/1 Arial,sans-serif;text-decoration:none;box-shadow:0 2px 12px #163d4338}
+.pool-home-pane,.pool-page-pane{position:fixed;inset:0;width:100%;height:100%;border:0}
+.pool-page-pane{z-index:200;display:block;background:transparent}
+.pool-page-pane[hidden],.pool-home-pane[hidden]{display:none}
+html.pool-embedded,html.pool-embedded body{background:transparent!important}
+html.pool-embedded .artwork image[href="img/ripple.gif"],html.pool-embedded .artwork image[xlink\:href="img/ripple.gif"]{display:none}
+.bits-stage{margin-bottom:-9vw}
+.laundry{position:relative;padding:15px 4vw 55px;display:grid;gap:15px}
+.laundry-row{position:relative;min-height:140px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;gap:clamp(7px,2vw,34px);padding:31px 18px 19px}
+.laundry-row::before{content:'';position:absolute;inset:0 0 auto;height:50px;background:url('../assets/bits-art-03.webp') center 4px/100% 42px no-repeat;pointer-events:none}
+.hung{position:relative;transform:rotate(var(--tilt));transform-origin:50% 0;min-width:0}
+.hung .gallery-item{padding:0;border-radius:0;background:transparent;transition:transform .2s ease}
+.hung .gallery-item:hover{transform:translateY(3px)}
+.hung .gallery-item img{aspect-ratio:auto;max-height:245px;object-fit:contain;border-radius:0;filter:drop-shadow(4px 6px 3px #17404c42)}
+.peg{position:absolute;width:clamp(11px,2.6vw,34px);height:auto;top:-25px;left:50%;transform:translateX(-50%);pointer-events:none}
+@media(max-width:650px){.pool-link{font-size:1.05rem;padding:.85rem 1.1rem;top:8px;left:8px;margin:0}.laundry-row{padding-inline:5px;padding-top:26px;min-height:85px}.laundry-row::before{background-size:100% 34px}.peg{top:-16px}.bits-stage{margin-bottom:-3vw}}
+
+.fixed-bits-art{position:fixed;top:0;left:0;z-index:0;pointer-events:none}
+.clothes-pair{z-index:1}
+.clothes-pair+.clothes-pair{margin-top:-12vw}
+.clothes-photo{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);border:0;padding:0;background:transparent;cursor:zoom-in;z-index:1;border-radius:0}
+.clothes-photo img{width:100%;height:100%;object-fit:contain;object-position:center top;border-radius:0;filter:drop-shadow(3px 4px 3px #14394448)}
+.clothes-photo.featured-hit img{opacity:0}
+.clothes-photo:not(.featured-hit):hover img{transform:translateY(2px)}
+.clothes-pair .artwork{z-index:2}
+.clothes-pair .clothes-photo.featured-hit{z-index:3}
+.fixed-art-title{position:fixed;inset:0 auto auto 0;width:100%;aspect-ratio:16/9;pointer-events:none;z-index:0}
+
+.clothes-photo.pegged{transform:translateX(-50%) rotate(var(--peg-angle,0deg));transform-origin:50% 0}
+.clothes-photo.pegged:hover img{transform:none}

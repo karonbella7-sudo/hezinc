@@ -7,9 +7,18 @@
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
             overflow: hidden;
-            background: url('img/ripple2.gif') no-repeat center center fixed;
+            background: #39a8d2 url('img/pool-poster.webp') no-repeat center center fixed;
             background-size: cover;
             font-family: "Arial Round", "Ubuntu", "Microsoft YaHei", sans-serif;
+        }
+
+        #pool-background {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
         }
 
         /* --- 1. 标题与菜单 --- */
@@ -83,9 +92,10 @@
     </style>
 <link rel="stylesheet" href="css/pool-motion.css?v=3"><script src="js/pool-motion.js?v=3" defer></script></head>
 <body>
-    <audio id="bgm" src="audio/The World at Bay Beyond the Pillow.mp3" loop></audio>
-    <audio id="water-sound" src="audio/water.mp3" preload="auto"></audio>
-    <audio id="bubble-sound" src="audio/bubble.mp3" preload="auto"></audio>
+    <video id="pool-background" poster="img/pool-poster.webp" muted loop playsinline aria-hidden="true"></video>
+    <audio preload="none" id="bgm" src="audio/The World at Bay Beyond the Pillow.mp3" loop></audio>
+    <audio id="water-sound" src="audio/water.mp3" preload="none"></audio>
+    <audio id="bubble-sound" src="audio/bubble.mp3" preload="none"></audio>
 
     <div id="start-overlay">
         <span id="home-spinner" class="pool-spinner" role="status" aria-label="Loading the home page"></span>
@@ -101,10 +111,10 @@
         </div>
     </div>
 
-    <a href="Inspiration.html" class="floating-item cloud-wrap audio-hover"><img src="img/cloud.png" class="custom-img"><div class="hover-label">INSPIRATION</div></a>
-    <a href="Portfolio.html" class="floating-item cat-wrap audio-hover"><img src="img/cat.png" class="custom-img"><div class="hover-label">PORTFOLIO</div></a>
-    <a href="WhoIAm.html" class="floating-item fish-wrap audio-hover"><img src="img/fish.png" class="custom-img"><div class="hover-label">WHO I AM</div></a>
-    <a href="BitsPieces.html" class="floating-item bottle-wrap audio-hover"><img src="img/bottle.png" class="custom-img"><div class="hover-label">BITS & PIECES</div></a>
+    <a href="Inspiration.html" class="floating-item cloud-wrap audio-hover"><img src="img/home-cloud.webp" class="custom-img"><div class="hover-label">INSPIRATION</div></a>
+    <a href="Portfolio.html" class="floating-item cat-wrap audio-hover"><img src="img/home-cat.webp" class="custom-img"><div class="hover-label">PORTFOLIO</div></a>
+    <a href="WhoIAm.html" class="floating-item fish-wrap audio-hover"><img src="img/home-fish.webp" class="custom-img"><div class="hover-label">WHO I AM</div></a>
+    <a href="BitsPieces.html" class="floating-item bottle-wrap audio-hover"><img src="img/home-bottle.webp" class="custom-img"><div class="hover-label">BITS & PIECES</div></a>
 
     <nav class="bottom-menu">
         <a href="WhoIAm.html" class="menu-item audio-hover">WHO I AM</a>
@@ -128,11 +138,23 @@
 
         const diveButton = document.getElementById('dive-button');
         const homeSpinner = document.getElementById('home-spinner');
-        const imagesDecoded = Promise.allSettled(
-            Array.from(document.images, image => image.decode())
-        );
-        window.addEventListener('load', async () => {
-            await imagesDecoded;
+        const poolBackground = document.getElementById('pool-background');
+        const poster = new Image();
+        poster.src = poolBackground.poster;
+        const entryImages = [poster, ...document.querySelectorAll('.floating-item img')];
+        let entryTimeout;
+        const entryDeadline = new Promise(resolve => {
+            entryTimeout = setTimeout(resolve, 4000);
+        });
+        Promise.race([
+            Promise.allSettled(entryImages.map(image => image.decode())),
+            entryDeadline
+        ]).then(() => {
+            clearTimeout(entryTimeout);
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                poolBackground.src = 'img/pool-loop.mp4';
+                poolBackground.play().catch(() => {});
+            }
             homeSpinner.hidden = true;
             if (hasDived !== 'true') {
                 diveButton.hidden = false;
@@ -144,7 +166,7 @@
             bgm.play().catch(() => {
                 document.addEventListener('mousedown', () => { bgm.play(); }, { once: true });
             });
-        }, { once: true });
+        });
 
         // 2. 点击入场逻辑
         diveButton.addEventListener('click', () => {

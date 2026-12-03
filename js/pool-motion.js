@@ -20,11 +20,20 @@
   document.documentElement.classList.add('pool-embedded');
   for(const image of document.querySelectorAll('.artwork image')){
    const url=image.getAttribute('href')||image.getAttributeNS('http://www.w3.org/1999/xlink','href');
-   if(url==='img/ripple.gif')image.remove();
+   if(url==='img/pool-poster.webp'||url==='img/ripple.gif')image.remove();
   }
   document.addEventListener('click',e=>{
    const link=e.target.closest('a[href="index.html"]');
    if(link){e.preventDefault();window.parent.postMessage({poolAction:'home'},'*');}
+  });
+  const viewportImages = Array.from(document.images).filter(image => {
+   if (image.closest('dialog') || !image.getAttribute('src')) return false;
+   const rect = image.getBoundingClientRect();
+   return rect.width > 0 && rect.height > 0 &&
+    rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
+  }).slice(0, 6);
+  Promise.allSettled(viewportImages.map(image => image.decode())).then(() => {
+   window.parent.postMessage({poolAction:'ready'}, '*');
   });
   return;
  }
@@ -70,22 +79,17 @@
    frame.title = route;
    frame.style.visibility = 'hidden';
    frame.inert = true;
+   let reveal;
    const ready = new Promise(resolve => {
-    frame.addEventListener('load', async () => {
-     const images = Array.from(frame.contentDocument?.images || []).filter(
-      image => !image.closest('dialog') && (image.currentSrc || image.getAttribute('src'))
-     );
-     await Promise.allSettled(images.map(image => {
-      image.loading = 'eager';
-      return image.decode();
-     }));
-     frame.hidden = true;
-     frame.style.visibility = '';
+    const deadline = setTimeout(resolve, 950);
+    reveal = () => {
+     clearTimeout(deadline);
      resolve();
-    }, {once:true});
+    };
+    frame.addEventListener('load', reveal, {once:true});
    });
-   frame.src = route + '.html?pool=1';
-   pages.set(route, {frame, ready});
+   frame.src = route + '.html?pool=1&v=4';
+   pages.set(route, {frame, ready, reveal});
    document.body.append(frame);
   }
   const {frame: incoming, ready} = pages.get(route);
@@ -99,6 +103,7 @@
   loader.hidden = true;
   pending = null;
   incoming.hidden = false;
+  incoming.style.visibility = '';
   incoming.inert = false;
   current=route;pane=incoming;
   const outgoing=previous||home;
@@ -117,6 +122,11 @@
   if(routes.has(route)){e.preventDefault();go(route);}
  });
  window.addEventListener('message',e=>{
+  if(e.data?.poolAction==='ready'){
+   for(const {frame,reveal} of pages.values()){
+    if(e.source===frame.contentWindow){reveal();break;}
+   }
+  }
   if(e.source===pane?.contentWindow&&e.data?.poolAction==='home')go('');
  });
  window.addEventListener('hashchange',sync);

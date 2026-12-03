@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#81cbd4 url('../img/ripple.gif') center/cover fixed;color:#102c33;font-family:Arial,sans-serif}
+body{margin:0;background:#81cbd4 url('../img/pool-poster.webp') center/cover fixed;color:#102c33;font-family:Arial,sans-serif}
 button,a{touch-action:manipulation}
 button:focus-visible,a:focus-visible{outline:3px solid #f9ea66;outline-offset:4px}
 .pool-link,.down-link{position:fixed;z-index:3;top:16px;left:16px;background:#f6fffb;color:#132e33;padding:.65rem .85rem;border-radius:999px;font-weight:800;font-size:.76rem;text-decoration:none;box-shadow:0 2px 12px #163d4338}

@@ -32,3 +32,31 @@ html.pool-embedded .artwork image[href="img/ripple.gif"],html.pool-embedded .art
 
 .clothes-photo.pegged{transform:translateX(-50%) rotate(var(--peg-angle,0deg));transform-origin:50% 0}
 .clothes-photo.pegged:hover img{transform:none}
+
+.pool-loader {
+ position:fixed;
+ inset:0;
+ z-index:9998;
+ display:grid;
+ place-content:center;
+ justify-items:center;
+ gap:20px;
+ color:#132e33;
+ background:rgba(246,255,251,.94);
+ font:900 clamp(1.3rem,3vw,2rem)/1.2 Arial,sans-serif;
+ letter-spacing:.16em;
+ pointer-events:none;
+}
+.pool-loader[hidden] { display:none }
+.pool-spinner {
+ width:54px;
+ height:54px;
+ border-radius:50%;
+ background:conic-gradient(from 35deg, transparent 15%, #7de4f4 50%, #176c9a 100%);
+ mask:radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+ animation:pool-spin .85s linear infinite;
+}
+@keyframes pool-spin { to { transform:rotate(1turn) } }
+@media (prefers-reduced-motion: reduce) {
+ .pool-spinner { animation:none }
+}

@@ -33,13 +33,20 @@
  home.className='pool-home-pane';
  for(const el of document.querySelectorAll('.welcome-text,.floating-item,.bottom-menu'))home.append(el);
  document.body.append(home);
+ const pages = new Map();
+ const loader = document.createElement('div');
+ loader.className = 'pool-loader';
+ loader.hidden = true;
+ loader.setAttribute('role', 'status');
+ loader.innerHTML = '<span class="pool-spinner" aria-hidden="true"></span><span>DIVING IN…</span>';
+ document.body.append(loader);
  let pane=null, pending=null, current='', ticket=0;
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:580;
  const slide=(el,from,to)=>el.animate([{transform:'translateX('+from+'%)'},{transform:'translateX('+to+'%)'}],{duration,easing:'cubic-bezier(.55,.04,.22,1)',fill:'both'});
  async function show(route){
   if(pending?.title===route)return;
   const request=++ticket;
-  pending?.remove();
+  loader.hidden = true;
   pending=null;
   if(current===route)return;
   const previous=pane;
@@ -49,31 +56,48 @@
     home.inert=true;
     previous.inert=true;
     const a=slide(home,-100,0),b=slide(previous,0,100);
-    await Promise.allSettled([a.finished,b.finished]);a.cancel();previous.remove();
+    await Promise.allSettled([a.finished,b.finished]);
+    if (previous !== pane) previous.hidden = true;
+    a.cancel();b.cancel();
     if(ticket===request)home.inert=false;
    }else home.inert=false;
    return;
   }
-  const incoming=document.createElement('iframe');
-  incoming.className='pool-page-pane';
-  incoming.title=route;
-  incoming.style.transform='translateX(100%)';
-  const loaded=new Promise(resolve=>incoming.addEventListener('load',resolve,{once:true}));
-  incoming.src=route+'.html?pool=1';
-  pending=incoming;
-  document.body.append(incoming);
-  // Let the transition begin even if the page is still loading media.
-  let timeout;
-  await Promise.race([loaded,new Promise(resolve=>{timeout=setTimeout(resolve,350);})]);
-  clearTimeout(timeout);
-  if(request!==ticket){incoming.remove();return;}
-  pending=null;
+  if (!pages.has(route)) {
+   const frame = document.createElement('iframe');
+   frame.className = 'pool-page-pane';
+   frame.title = route;
+   frame.hidden = true;
+   frame.inert = true;
+   let timeout;
+   const ready = new Promise(resolve => {
+    frame.addEventListener('load', resolve, {once:true});
+    // A slow image should not prevent the page from opening.
+    timeout = setTimeout(resolve, 4500);
+   }).then(() => clearTimeout(timeout));
+   frame.src = route + '.html?pool=1';
+   pages.set(route, {frame, ready});
+   document.body.append(frame);
+  }
+  const {frame: incoming, ready} = pages.get(route);
+  pending = incoming;
+  const showLoader = setTimeout(() => {
+   if (ticket === request) loader.hidden = false;
+  }, 180);
+  await ready;
+  clearTimeout(showLoader);
+  if (request !== ticket) return;
+  loader.hidden = true;
+  pending = null;
+  incoming.hidden = false;
+  incoming.inert = false;
   current=route;pane=incoming;
   const outgoing=previous||home;
   outgoing.inert=true;
   const a=slide(outgoing,0,-100),b=slide(incoming,100,0);
   await Promise.allSettled([a.finished,b.finished]);
-  if(previous)previous.remove();else if(current)home.hidden=true;
+  if(previous && previous !== pane) previous.hidden=true;
+  else if(!previous && current) home.hidden=true;
   a.cancel();incoming.style.transform='';b.cancel();
  }
  function go(route){if(location.hash.slice(1)===route)show(route);else location.hash=route;}

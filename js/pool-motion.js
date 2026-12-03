@@ -38,7 +38,8 @@
  loader.className = 'pool-loader';
  loader.hidden = true;
  loader.setAttribute('role', 'status');
- loader.innerHTML = '<span class="pool-spinner" aria-hidden="true"></span><span>DIVING IN…</span>';
+ loader.setAttribute('aria-label', 'Loading page');
+ loader.innerHTML = '<span class="pool-spinner" aria-hidden="true"></span>';
  document.body.append(loader);
  let pane=null, pending=null, current='', ticket=0;
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:580;
@@ -67,14 +68,22 @@
    const frame = document.createElement('iframe');
    frame.className = 'pool-page-pane';
    frame.title = route;
-   frame.hidden = true;
+   frame.style.visibility = 'hidden';
    frame.inert = true;
-   let timeout;
    const ready = new Promise(resolve => {
-    frame.addEventListener('load', resolve, {once:true});
-    // A slow image should not prevent the page from opening.
-    timeout = setTimeout(resolve, 4500);
-   }).then(() => clearTimeout(timeout));
+    frame.addEventListener('load', async () => {
+     const images = Array.from(frame.contentDocument?.images || []).filter(
+      image => !image.closest('dialog') && (image.currentSrc || image.getAttribute('src'))
+     );
+     await Promise.allSettled(images.map(image => {
+      image.loading = 'eager';
+      return image.decode();
+     }));
+     frame.hidden = true;
+     frame.style.visibility = '';
+     resolve();
+    }, {once:true});
+   });
    frame.src = route + '.html?pool=1';
    pages.set(route, {frame, ready});
    document.body.append(frame);

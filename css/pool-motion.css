@@ -60,3 +60,14 @@ html.pool-embedded .artwork image[href="img/ripple.gif"],html.pool-embedded .art
 @media (prefers-reduced-motion: reduce) {
  .pool-spinner { animation:none }
 }
+
+#start-overlay { cursor:default }
+#dive-button {
+ border:0;
+ background:none;
+ color:inherit;
+ font:inherit;
+ letter-spacing:inherit;
+ cursor:pointer;
+ padding:.5em 1em;
+}

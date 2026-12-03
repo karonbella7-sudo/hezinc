@@ -81,14 +81,15 @@
         }
         .overlay-hidden { opacity: 0; visibility: hidden; }
     </style>
-<link rel="stylesheet" href="css/pool-motion.css"><script src="js/pool-motion.js" defer></script></head>
+<link rel="stylesheet" href="css/pool-motion.css?v=3"><script src="js/pool-motion.js?v=3" defer></script></head>
 <body>
     <audio id="bgm" src="audio/The World at Bay Beyond the Pillow.mp3" loop></audio>
     <audio id="water-sound" src="audio/water.mp3" preload="auto"></audio>
     <audio id="bubble-sound" src="audio/bubble.mp3" preload="auto"></audio>
 
     <div id="start-overlay">
-        <div>CLICK TO DIVE IN 🌊</div>
+        <span id="home-spinner" class="pool-spinner" role="status" aria-label="Loading the home page"></span>
+        <button id="dive-button" type="button" aria-label="Click to dive in" hidden>DIVING IN…</button>
     </div>
 
     <div class="welcome-text">
@@ -125,17 +126,28 @@
 
         if (savedTime) bgm.currentTime = parseFloat(savedTime);
 
-        // 如果已经入场过，直接移除遮罩
-        if (hasDived === 'true') {
+        const diveButton = document.getElementById('dive-button');
+        const homeSpinner = document.getElementById('home-spinner');
+        const imagesDecoded = Promise.allSettled(
+            Array.from(document.images, image => image.decode())
+        );
+        window.addEventListener('load', async () => {
+            await imagesDecoded;
+            homeSpinner.hidden = true;
+            if (hasDived !== 'true') {
+                diveButton.hidden = false;
+                return;
+            }
+
             overlay.classList.add('overlay-hidden');
             bgm.volume = GLOBAL_VOL;
             bgm.play().catch(() => {
                 document.addEventListener('mousedown', () => { bgm.play(); }, { once: true });
             });
-        }
+        }, { once: true });
 
         // 2. 点击入场逻辑
-        overlay.addEventListener('click', () => {
+        diveButton.addEventListener('click', () => {
             overlay.classList.add('overlay-hidden');
             sessionStorage.setItem('hasDived', 'true');
             bgm.volume = GLOBAL_VOL;

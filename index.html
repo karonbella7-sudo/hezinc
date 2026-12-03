@@ -131,7 +131,6 @@
         const GLOBAL_VOL = 0.2; // 统一音量
 
         // 1. 状态恢复
-        const hasDived = sessionStorage.getItem('hasDived');
         const savedTime = sessionStorage.getItem('bgmCurrentTime');
 
         if (savedTime) bgm.currentTime = parseFloat(savedTime);
@@ -156,22 +155,12 @@
                 poolBackground.play().catch(() => {});
             }
             homeSpinner.hidden = true;
-            if (hasDived !== 'true') {
-                diveButton.hidden = false;
-                return;
-            }
-
-            overlay.classList.add('overlay-hidden');
-            bgm.volume = GLOBAL_VOL;
-            bgm.play().catch(() => {
-                document.addEventListener('mousedown', () => { bgm.play(); }, { once: true });
-            });
+            diveButton.hidden = false;
         });
 
         // 2. 点击入场逻辑
         diveButton.addEventListener('click', () => {
             overlay.classList.add('overlay-hidden');
-            sessionStorage.setItem('hasDived', 'true');
             bgm.volume = GLOBAL_VOL;
             bgm.play();
             // 预解音效

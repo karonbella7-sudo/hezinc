@@ -33,12 +33,15 @@
  home.className='pool-home-pane';
  for(const el of document.querySelectorAll('.welcome-text,.floating-item,.bottom-menu'))home.append(el);
  document.body.append(home);
- let pane=null, current='', ticket=0;
+ let pane=null, pending=null, current='', ticket=0;
  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:580;
  const slide=(el,from,to)=>el.animate([{transform:'translateX('+from+'%)'},{transform:'translateX('+to+'%)'}],{duration,easing:'cubic-bezier(.55,.04,.22,1)',fill:'both'});
  async function show(route){
-  if(current===route)return;
+  if(pending?.title===route)return;
   const request=++ticket;
+  pending?.remove();
+  pending=null;
+  if(current===route)return;
   const previous=pane;
   if(!route){
    current='';pane=null;home.hidden=false;
@@ -57,9 +60,14 @@
   incoming.style.transform='translateX(100%)';
   const loaded=new Promise(resolve=>incoming.addEventListener('load',resolve,{once:true}));
   incoming.src=route+'.html?pool=1';
+  pending=incoming;
   document.body.append(incoming);
-  await loaded;
+  // Let the transition begin even if the page is still loading media.
+  let timeout;
+  await Promise.race([loaded,new Promise(resolve=>{timeout=setTimeout(resolve,350);})]);
+  clearTimeout(timeout);
   if(request!==ticket){incoming.remove();return;}
+  pending=null;
   current=route;pane=incoming;
   const outgoing=previous||home;
   outgoing.inert=true;

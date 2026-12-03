@@ -26,15 +26,39 @@
    const link=e.target.closest('a[href="index.html"]');
    if(link){e.preventDefault();window.parent.postMessage({poolAction:'home'},'*');}
   });
-  const viewportImages = Array.from(document.images).filter(image => {
-   if (image.closest('dialog') || !image.getAttribute('src')) return false;
-   const rect = image.getBoundingClientRect();
-   return rect.width > 0 && rect.height > 0 &&
-    rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth;
-  }).slice(0, 6);
-  Promise.allSettled(viewportImages.map(image => image.decode())).then(() => {
-   window.parent.postMessage({poolAction:'ready'}, '*');
-  });
+  // The deferred page scripts also provide the Inspiration image list.
+  document.addEventListener('DOMContentLoaded', async () => {
+   const assets = new Map();
+   for (const image of document.images) {
+    const source = image.dataset.src || image.getAttribute('src');
+    if (!source) continue;
+    if (image.getAttribute('src') === source) {
+     image.loading = 'eager';
+     assets.set(new URL(source, document.baseURI).href, image);
+    } else {
+     const url = new URL(source, document.baseURI).href;
+     if (!assets.has(url)) assets.set(url, null);
+    }
+   }
+   for (const element of document.querySelectorAll('svg image, [data-image], video[poster]')) {
+    const source = element.getAttribute('href') || element.getAttribute('xlink:href') ||
+     element.getAttribute('data-image') || element.getAttribute('poster');
+    if (!source) continue;
+    const url = new URL(source, document.baseURI).href;
+    if (!assets.has(url)) assets.set(url, null);
+   }
+   for (const source of window.inspirationMaterials || []) {
+    const url = new URL(source, document.baseURI).href;
+    if (!assets.has(url)) assets.set(url, null);
+   }
+   const results = await Promise.allSettled(Array.from(assets, ([url, existing]) => {
+    const image = existing || new Image();
+    if (!existing) image.src = url;
+    return image.decode();
+   }));
+   const failed = results.some(result => result.status === 'rejected');
+   window.parent.postMessage({poolAction: failed ? 'image-error' : 'ready'}, '*');
+  }, {once:true});
   return;
  }
  if(!location.pathname.endsWith('/')&&!/\/index\.html$/i.test(location.pathname))return;
@@ -80,15 +104,8 @@
    frame.style.visibility = 'hidden';
    frame.inert = true;
    let reveal;
-   const ready = new Promise(resolve => {
-    const deadline = setTimeout(resolve, 950);
-    reveal = () => {
-     clearTimeout(deadline);
-     resolve();
-    };
-    frame.addEventListener('load', reveal, {once:true});
-   });
-   frame.src = route + '.html?pool=1&v=4';
+   const ready = new Promise(resolve => { reveal = resolve; });
+   frame.src = route + '.html?pool=1&v=5';
    pages.set(route, {frame, ready, reveal});
    document.body.append(frame);
   }
@@ -97,11 +114,18 @@
   const showLoader = setTimeout(() => {
    if (ticket === request) loader.hidden = false;
   }, 180);
-  await ready;
+  const loaded = await ready;
   clearTimeout(showLoader);
   if (request !== ticket) return;
   loader.hidden = true;
   pending = null;
+  if (!loaded) {
+   pages.delete(route);
+   incoming.remove();
+   window.alert('Some images could not load. Please try opening the page again.');
+   go(current);
+   return;
+  }
   incoming.hidden = false;
   incoming.style.visibility = '';
   incoming.inert = false;
@@ -122,9 +146,9 @@
   if(routes.has(route)){e.preventDefault();go(route);}
  });
  window.addEventListener('message',e=>{
-  if(e.data?.poolAction==='ready'){
+  if(e.data?.poolAction==='ready'||e.data?.poolAction==='image-error'){
    for(const {frame,reveal} of pages.values()){
-    if(e.source===frame.contentWindow){reveal();break;}
+    if(e.source===frame.contentWindow){reveal(e.data.poolAction==='ready');break;}
    }
   }
   if(e.source===pane?.contentWindow&&e.data?.poolAction==='home')go('');
